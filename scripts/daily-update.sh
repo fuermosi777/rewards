@@ -55,6 +55,11 @@ if [[ "$REMAINING" -eq 0 ]]; then
   exit 0
 fi
 
+# Long-lived token from `claude setup-token` (Keychain, service claude-oauth-token), so this job
+# keeps working when the interactive login expires. Not there: falls back to the login.
+CLAUDE_CODE_OAUTH_TOKEN="$(security find-generic-password -s claude-oauth-token -w 2>/dev/null || true)"
+[[ -n "$CLAUDE_CODE_OAUTH_TOKEN" ]] && export CLAUDE_CODE_OAUTH_TOKEN || unset CLAUDE_CODE_OAUTH_TOKEN
+
 # Deliberately unset for this call only (does not affect the exported value
 # in the parent shell/other tools that rely on it): if ANTHROPIC_API_KEY is
 # set, the claude CLI bills against that API key's own credit balance
